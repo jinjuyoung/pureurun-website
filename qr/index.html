@@ -3,115 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>푸르른</title>
+  <meta name="theme-color" content="#edf8ff">
+  <meta name="description" content="푸르른 청소 서비스의 간편견적과 공식 웹사이트 바로가기">
+  <title>푸르른 | 간편견적 · 공식 웹사이트</title>
+  <link rel="icon" href="/favicon.ico">
   <style>
     * { box-sizing: border-box; }
 
     body {
-      display: grid;
+      margin: 0;
       min-height: 100vh;
       min-height: 100svh;
-      margin: 0;
-      padding: 18px;
+      display: grid;
       place-items: center;
-      background: #edf2f8;
-      font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+      padding: clamp(16px, 5vw, 48px);
+      background:
+        radial-gradient(ellipse at 8% 5%, #d9f8ed, transparent 54%),
+        radial-gradient(ellipse at 94% 92%, #d1ecff, transparent 55%),
+        #f5fbff;
+      color: #122f47;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      word-break: keep-all;
+    }
+
+    main { width: min(100%, 660px); }
+
+    h1 {
+      margin: 0 0 clamp(18px, 4vw, 28px);
+      font-size: clamp(1.65rem, 5.8vw, 2.65rem);
+      letter-spacing: -.05em;
+      line-height: 1.18;
+      text-align: center;
     }
 
     nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(12px, 4vw, 24px);
-      width: min(100%, 480px);
+      gap: clamp(10px, 2.5vw, 18px);
     }
 
-    .choice { min-width: 0; }
-
-    a {
-      position: relative;
-      isolation: isolate;
-      display: grid;
-      min-height: clamp(76px, 21vw, 104px);
-      padding: 12px 8px;
-      place-items: center;
-      border: 1px solid #fff;
-      border-radius: 18px;
-      background: #fff;
-      color: #143863;
-      font-size: clamp(.9375rem, 4vw, 1.125rem);
-      font-weight: 700;
-      text-align: center;
+    .action {
+      display: flex;
+      min-height: clamp(180px, 36vw, 235px);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: clamp(12px, 3.8vw, 26px);
+      border: 1px solid var(--border);
+      border-radius: clamp(18px, 5vw, 28px);
+      background: radial-gradient(ellipse at 55% 115%, var(--glow), transparent 75%), var(--surface);
+      color: var(--ink);
       text-decoration: none;
-      word-break: keep-all;
-      box-shadow: 0 5px 0 #cbd8e8, 0 10px 18px #17324b16;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    a::after {
-      position: absolute;
-      inset: auto 10% -9px;
-      height: 14px;
-      border-radius: 50%;
-      background: #308fff;
-      filter: blur(9px);
-      pointer-events: none;
-      content: "";
+      box-shadow: 0 12px 26px #28587616;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      animation: appear .42s ease both;
     }
 
     .quote {
-      border-color: #247cfa;
-      background: #1261d5;
-      color: #fff;
-      box-shadow: 0 5px 0 #0b449e, 0 10px 18px #17324b26;
+      --surface: #1265b9;
+      --glow: #ffffff43;
+      --ink: #fff;
+      --border: #1265b9;
     }
 
-    .quote::after {
-      inset-inline: 7%;
-      height: 16px;
-      background: #fff;
-      filter: blur(7px);
+    .home {
+      --surface: #fff;
+      --glow: #bce8ff;
+      --ink: #122f47;
+      --border: #cbe3f1;
+      animation-delay: .07s;
     }
 
-    a:active {
-      transform: translateY(4px) scale(.975);
-      box-shadow: 0 1px 0 #a3b4c8;
+    .action:hover, .action:focus-visible {
+      border-color: #6bc6ff;
+      box-shadow: 0 12px 30px #1d72ab26, 0 0 0 2px #6bc6ff52;
     }
 
-    .quote:active { box-shadow: 0 1px 0 #0b449e; }
+    .action:focus-visible { outline: 2px solid #1265b9; outline-offset: 3px; }
+    .action:active { transform: scale(.975); }
 
-    a:active::after {
-      opacity: .55;
-      transform: scaleX(.85);
+    .icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      margin-bottom: clamp(4px, 1.8vw, 14px);
+      border-radius: 11px;
+      background: #edf8ff;
+      color: #125c9f;
+      font-size: 1.15rem;
+      line-height: 1;
     }
 
-    a:focus-visible {
-      outline: 3px solid #074ca9;
-      outline-offset: 4px;
+    .action strong {
+      font-size: clamp(.98rem, 3.6vw, 1.4rem);
+      letter-spacing: -.035em;
+      line-height: 1.2;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .choice { animation: rise .65s cubic-bezier(.22, 1, .36, 1) both; }
-      .choice + .choice { animation-delay: .09s; }
-      a { transition: transform .14s ease, box-shadow .14s ease; }
-      a::after { transition: opacity .14s ease, transform .14s ease; }
-      a:active { transition-duration: .07s; }
+    .action small {
+      font-size: clamp(.76rem, 2.7vw, .96rem);
+      line-height: 1.45;
+    }
 
-      @keyframes rise {
-        from { opacity: 0; transform: translateY(24px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
+    .arrow {
+      align-self: flex-end;
+      margin-top: auto;
+      font-size: 1.42rem;
+      line-height: 1;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; translate: 0 12px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .action { animation: none; transition: none; }
     }
   </style>
 </head>
 <body>
-  <nav aria-label="푸르른 바로가기">
-    <div class="choice">
-      <a href="https://pururun.kr/">공식 홈페이지</a>
-    </div>
-    <div class="choice">
-      <a class="quote" href="https://pureurun-quote.onrender.com/?shop=pururun">간편견적</a>
-    </div>
-  </nav>
+  <main>
+    <h1>고객 서비스 선택</h1>
+    <nav aria-label="푸르른 바로가기">
+      <a class="action quote" href="https://pureurun-quote.onrender.com/?shop=pururun">
+        <span class="icon" aria-hidden="true">₩</span>
+        <strong>간편견적</strong>
+        <small>청소 견적 요청하기</small>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="action home" href="https://pururun.kr/">
+        <span class="icon" aria-hidden="true">⌂</span>
+        <strong>공식 웹사이트</strong>
+        <small>서비스와 작업 범위 보기</small>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </main>
 </body>
 </html>
