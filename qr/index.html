@@ -43,32 +43,14 @@
     }
 
     .heading-logo {
-      position: relative;
       display: inline-block;
       height: .9em;
       aspect-ratio: 432 / 109;
       margin-inline-end: .12em;
       vertical-align: -.065em;
-    }
-
-    .heading-logo::before,
-    .heading-morph {
-      position: absolute;
-      inset: 0;
-    }
-
-    .heading-logo::before {
-      content: "";
       background-color: var(--quote-blue);
       mask: url("/images/brand-prr.webp") center / contain no-repeat;
     }
-
-    .heading-morph {
-      width: 100%;
-      height: 100%;
-    }
-
-    .heading-logo.is-morphing::before { visibility: hidden; }
 
     nav {
       display: grid;
@@ -159,7 +141,7 @@
 </head>
 <body>
   <main>
-    <h1><span class="heading-brand"><span class="heading-logo" role="img" aria-label="푸르른"><canvas class="heading-morph" width="432" height="109" aria-hidden="true" hidden></canvas></span>이</span> 함께하는 <span class="heading-caption">고객 서비스 선택</span></h1>
+    <h1><span class="heading-brand"><span class="heading-logo" role="img" aria-label="PRR"></span>이</span> 함께하는 <span class="heading-caption">고객 서비스 선택</span></h1>
     <nav aria-label="푸르른 바로가기">
       <a class="action quote" href="https://pureurun-quote.onrender.com/?shop=pururun">
         <span class="icon" aria-hidden="true">₩</span>
@@ -175,143 +157,5 @@
       </a>
     </nav>
   </main>
-  <script>
-    async function animateHeadingLogo() {
-      const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-      if (motionPreference.matches) return;
-
-      const logo = document.querySelector(".heading-logo");
-      const canvas = logo.querySelector("canvas");
-      const context = canvas.getContext("2d");
-      if (!context) return;
-
-      const image = new Image();
-      image.src = "/images/brand-prr.webp";
-      try {
-        await image.decode();
-      } catch {
-        return;
-      }
-
-      const { width, height } = canvas;
-      const style = getComputedStyle(logo);
-      const color = style.getPropertyValue("--quote-blue").trim();
-      const step = 4;
-
-      function makeShape(draw) {
-        const frame = document.createElement("canvas");
-        frame.width = width;
-        frame.height = height;
-        const brush = frame.getContext("2d", { willReadFrequently: true });
-        brush.fillStyle = color;
-        draw(brush);
-
-        const { data } = brush.getImageData(0, 0, width, height);
-        const points = [];
-        for (let x = step / 2; x < width; x += step) {
-          for (let y = step / 2; y < height; y += step) {
-            if (data[(y * width + x) * 4 + 3] >= 128) points.push({ x, y });
-          }
-        }
-
-        return { frame, points };
-      }
-
-      const prr = makeShape(function(brush) {
-        brush.drawImage(image, 0, 0, width, height);
-        brush.globalCompositeOperation = "source-in";
-        brush.fillRect(0, 0, width, height);
-      });
-
-      const hangul = makeShape(function(brush) {
-        const label = logo.getAttribute("aria-label");
-        brush.font = "900 112px " + style.fontFamily;
-        brush.textAlign = "center";
-        const metrics = brush.measureText(label);
-        const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
-        brush.fillText(label, width / 2, baseline, width - 20);
-      });
-
-      if (!prr.points.length || !hangul.points.length) return;
-
-      const count = Math.max(prr.points.length, hangul.points.length);
-      const columnSize = Math.ceil(count / 16);
-
-      function orderPoints(points) {
-        const sampled = Array.from({ length: count }, (_, index) => points[Math.floor(index * points.length / count)]);
-        const ordered = [];
-        // Pair points by height inside sections that contain the same share of each shape.
-        for (let start = 0; start < count; start += columnSize) {
-          const column = sampled.slice(start, start + columnSize);
-          column.sort((a, b) => a.y - b.y || a.x - b.x);
-          ordered.push(...column);
-        }
-        return ordered;
-      }
-
-      const fromPoints = orderPoints(prr.points);
-      const toPoints = orderPoints(hangul.points);
-      const particles = Array.from({ length: count }, function(_, index) {
-        return {
-          from: fromPoints[index],
-          to: toPoints[index],
-          delay: index / count * .16
-        };
-      });
-
-      function paint(progress) {
-        context.clearRect(0, 0, width, height);
-        if (progress === 0 || progress === 1) {
-          context.drawImage(progress === 0 ? prr.frame : hangul.frame, 0, 0);
-          return;
-        }
-
-        const size = 4.5 + 1.5 * Math.sin(Math.PI * progress);
-        context.fillStyle = color;
-        context.beginPath();
-        for (const { from, to, delay } of particles) {
-          const time = Math.max(0, Math.min(1, (progress - delay) / .84));
-          const position = time * time * (3 - 2 * time);
-          const x = from.x + (to.x - from.x) * position;
-          const y = from.y + (to.y - from.y) * position;
-          context.rect(x - size / 2, y - size / 2, size, size);
-        }
-        context.fill();
-      }
-
-      const firstHold = 480;
-      const morphDuration = 850;
-      const hangulHold = 760;
-      const returnAt = firstHold + morphDuration + hangulHold;
-      let started;
-
-      function tick(now) {
-        started ??= now;
-        const elapsed = now - started;
-        if (motionPreference.matches || elapsed >= returnAt + morphDuration) {
-          logo.classList.remove("is-morphing");
-          canvas.hidden = true;
-          return;
-        }
-
-        if (elapsed >= firstHold) {
-          const progress = elapsed < returnAt
-            ? Math.min(1, (elapsed - firstHold) / morphDuration)
-            : 1 - (elapsed - returnAt) / morphDuration;
-          paint(progress);
-          if (canvas.hidden) {
-            canvas.hidden = false;
-            logo.classList.add("is-morphing");
-          }
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    }
-
-    animateHeadingLogo();
-  </script>
 </body>
 </html>
