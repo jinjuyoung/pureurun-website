@@ -189,50 +189,77 @@ section {
 
 .wordmark {
   flex-shrink: 0;
+  color: var(--blue);
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.075em;
 }
 
 .brand-reel {
+  --brand-blue: var(--blue);
   display: inline-grid;
   overflow: clip;
-  vertical-align: baseline;
+}
+
+.header.scrolled .brand-reel {
+  --brand-initial-shadow: 0 0 1px #274d71, 0 1px 2px #274d71;
 }
 
 .brand-reel-track {
   position: relative;
-  transition: transform .48s cubic-bezier(.24, .8, .24, 1.08);
 }
 
-.brand-reel-image {
+.brand-reel-logo,
+.brand-reel-return {
   position: absolute;
-  inset: 100% 0 auto;
-  width: 100%;
+  inset-inline: 0;
   height: 100%;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
 }
 
-.header.scrolled .brand-reel-image {
-  filter: none;
+.brand-reel-logo {
+  top: 100%;
+  width: 100%;
+  background: var(--brand-blue);
+  mask: url('../images/brand-prr.webp') center / contain no-repeat;
 }
 
-@media (hover: hover) {
-  .wordmark:hover .brand-reel-track,
-  .footer-logo:hover .brand-reel-track {
+.brand-reel-return {
+  top: 200%;
+}
+
+@keyframes brand-reel-spin {
+  0%, 20% {
+    transform: translateY(0);
+  }
+
+  35%, 54% {
     transform: translateY(-100%);
+  }
+
+  69%, 100% {
+    transform: translateY(-200%);
   }
 }
 
-.wordmark:focus-visible .brand-reel-track,
-.footer-logo:focus-visible .brand-reel-track {
-  transform: translateY(-100%);
+@keyframes brand-reel-color {
+  0%, 73% {
+    color: #fff;
+    text-shadow: var(--brand-initial-shadow, none);
+  }
+
+  100% {
+    color: var(--brand-blue);
+    text-shadow: none;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .brand-reel-track {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark .brand-reel-track {
+    animation: brand-reel-spin 3.3s cubic-bezier(.45, 0, .2, 1) both;
+  }
+
+  .wordmark .brand-reel-name {
+    animation: brand-reel-color 3.3s ease-in-out both;
   }
 }
 
@@ -1166,6 +1193,7 @@ section {
 }
 
 .footer-logo {
+  color: var(--blue);
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.075em;
